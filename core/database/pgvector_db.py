@@ -1,9 +1,11 @@
 import os
+from collections import Counter
 
 import psycopg2
 from pgvector.psycopg2 import register_vector
 from psycopg2.extras import execute_values
 
+from bm25 import tokenize
 from embeddings import EMBED_DIM, HERE, load_records, sync_store
 
 # Same columns as chunking_data.metadata, plus the chunk text and its vector.
@@ -58,6 +60,42 @@ def create_table(conn, dim=EMBED_DIM):
             CREATE INDEX IF NOT EXISTS chunks_embedding_idx
             ON chunks USING hnsw (embedding vector_cosine_ops)
         """)
+        # BM25: token count per chunk + an inverted index of (term, chunk, tf).
+        cur.execute("ALTER TABLE chunks ADD COLUMN IF NOT EXISTS doc_len INTEGER")
+        cur.execute("""
+            CREATE TABLE IF NOT EXISTS chunk_terms (
+                term     TEXT NOT NULL,
+                chunk_id TEXT NOT NULL REFERENCES chunks (chunk_id) ON DELETE CASCADE,
+                tf       INTEGER NOT NULL,
+                PRIMARY KEY (term, chunk_id)
+            )
+        """)
+        cur.execute("CREATE INDEX IF NOT EXISTS chunk_terms_chunk_id_idx ON chunk_terms (chunk_id)")
+    conn.commit()
+    backfill_terms(conn)
+
+
+def _write_terms(cur, chunk_texts):
+    """Store doc_len and the term frequencies of (chunk_id, text) pairs."""
+    term_rows, len_rows = [], []
+    for chunk_id, text in chunk_texts:
+        tokens = tokenize(text)
+        len_rows.append((len(tokens), chunk_id))
+        term_rows.extend((term, chunk_id, tf) for term, tf in Counter(tokens).items())
+    execute_values(cur, "UPDATE chunks SET doc_len = v.len FROM (VALUES %s) AS v(len, id) "
+                        "WHERE chunks.chunk_id = v.id", len_rows)
+    execute_values(cur, "INSERT INTO chunk_terms (term, chunk_id, tf) VALUES %s "
+                        "ON CONFLICT DO NOTHING", term_rows, page_size=5000)
+
+
+def backfill_terms(conn):
+    """Index chunks stored before BM25 existed (doc_len is NULL). No embedding needed."""
+    with conn.cursor() as cur:
+        cur.execute("SELECT chunk_id, content FROM chunks WHERE doc_len IS NULL")
+        rows = cur.fetchall()
+        if rows:
+            _write_terms(cur, rows)
+            print(f"pgvector: built BM25 terms for {len(rows)} existing chunks")
     conn.commit()
 
 
@@ -81,6 +119,7 @@ def sync_records(conn, records):
                 "ON CONFLICT (chunk_id) DO NOTHING",
                 rows,
             )
+            _write_terms(cur, [(r["id"], r["text"]) for r in batch])
         conn.commit()
 
     def delete_ids(chunk_ids):
