@@ -156,4 +156,5 @@ def ingest_folder(folder, category="", permission=None):
 
 
 if __name__ == "__main__":
-    ingest_folder(HERE / "dummy_data", category="research", permission="everyone")
+    from paths import PDF_DIR
+    ingest_folder(PDF_DIR)

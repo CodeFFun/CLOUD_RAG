@@ -1,7 +1,9 @@
 
 from collections import Counter
 from pathlib import Path
+import json
 import re
+import unicodedata
 import fitz
 from chunking_data import word_count, metadata
 
@@ -30,8 +32,11 @@ def _pdf_lines(doc):
                 spans = [s for s in line["spans"] if s["text"].strip()]
                 if not spans:
                     continue
-                # NUL characters (from broken font encodings) are not allowed in Postgres text.
-                text = "".join(s["text"] for s in line["spans"]).replace("\x00", "").strip()
+                # NFKC turns typographic ligatures (ﬁ, ﬂ, ﬀ) back into plain letters,
+                # so "aﬀine" is searchable as "affine". NUL characters (from broken
+                # font encodings) are not allowed in Postgres text.
+                text = unicodedata.normalize("NFKC", "".join(s["text"] for s in line["spans"]))
+                text = text.replace("\x00", "").strip()
                 if not text:
                     continue
                 size = round(max(s["size"] for s in spans) * 2) / 2
@@ -157,26 +162,55 @@ def _pdf_info(pdf_path) -> dict:
     }
 
 
-def get_data_from_file(path):
+MANIFEST_FIELDS = ("doc_id", "version", "version_id", "effective_from", "effective_until",
+                   "supersedes", "is_current", "category", "allowed")
+
+
+def load_manifest(manifest_path):
+    """file name -> manifest entry (version, effective dates, access groups).
+
+    The manifest (data/corpus.json) lists every PDF with:
+        doc_id, version, version_id ("returns-refunds@3.0"), effective_from,
+        effective_until (null while current), supersedes, is_current,
+        category, allowed (access groups, e.g. ["anyone"], ["group:support"])
+    """
+    if not manifest_path or not Path(manifest_path).exists():
+        return {}
+    with open(manifest_path, encoding="utf-8") as f:
+        entries = json.load(f)
+    return {Path(entry["path"]).name: entry for entry in entries}
+
+
+def get_data_from_file(path, manifest_path=None):
     """Read every supported file in a folder and split it into sections.
 
     Args:
         path: folder to scan (a single file path also works). Only PDFs are
             supported for now; other files are skipped.
+        manifest_path: optional corpus.json. Each PDF's manifest entry (version,
+            effective dates, access groups) is attached to its document, so it
+            ends up on every chunk. A PDF missing from the manifest is skipped:
+            without access groups it is unsafe to serve.
 
     Returns:
         List of dicts, one per file:
             {"source": str, "title": str, "file_type": str,
              "author": str, "publication_date": str,
-             "sections": [(heading_path, text), ...]}
+             "sections": [(heading_path, text), ...],
+             + the manifest fields when a manifest is given}
         Pass doc["sections"] and doc["title"] to chunk_by_section_and_sentence.
     """
     root = Path(path)
     items = [root] if root.is_file() else sorted(root.iterdir())
+    manifest = load_manifest(manifest_path)
     documents = []
 
     for item in items:
         if not item.is_file() or item.suffix.lower() not in SUPPORTED_EXTENSIONS:
+            continue
+        entry = manifest.get(item.name)
+        if manifest and entry is None:
+            print(f"Skipping {item.name}: not listed in the manifest")
             continue
         try:
             title, sections = extract_pdf_sections(item)
@@ -184,12 +218,17 @@ def get_data_from_file(path):
         except Exception as e:  # a broken file must not stop the whole folder
             print(f"Skipping {item.name}: {e}")
             continue
-        documents.append({
+        doc = {
             "source": str(item),
             "title": title,
             "file_type": item.suffix.lower().lstrip("."),
             "sections": sections,
             **info,
-        })
+        }
+        if entry:
+            doc.update({field: entry.get(field) for field in MANIFEST_FIELDS})
+            # The manifest's effective date is the document's publication date.
+            doc["publication_date"] = entry.get("effective_from") or doc["publication_date"]
+        documents.append(doc)
 
     return documents

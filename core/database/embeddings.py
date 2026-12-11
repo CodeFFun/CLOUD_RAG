@@ -10,9 +10,10 @@ from dotenv import load_dotenv
 
 from read_pdf_data import get_data_from_file
 from chunking_data import build_chunk_records, store_chunks
+from paths import CHUNKS_PATH, MANIFEST_PATH, PDF_DIR, PROJECT_ROOT
 
 HERE = Path(__file__).resolve().parent
-load_dotenv(HERE.parents[1] / ".env")
+load_dotenv(PROJECT_ROOT / ".env")
 
 EMBED_MODEL = "embed-v4.0"
 EMBED_DIM = 1536            # embed-v4.0 supports 256 / 512 / 1024 / 1536
@@ -54,13 +55,17 @@ def embed_texts(texts, input_type="search_document"):
     return np.array(vectors, dtype=np.float32)
 
 
-def load_records(folder, category="", permission=None):
-    """PDF folder -> sections -> chunks with stable IDs, also saved to chunks.jsonl."""
-    documents = get_data_from_file(folder)
+def load_records(folder=PDF_DIR, category="", permission=None, manifest_path=MANIFEST_PATH):
+    """PDF folder -> sections -> chunks with stable IDs and manifest metadata
+    (version, effective dates, access groups), saved to data/chunks.jsonl.
+
+    The folder is treated as the whole corpus: the chunk store is rewritten to
+    match it exactly, so a PDF deleted from the folder leaves the store too."""
+    documents = get_data_from_file(folder, manifest_path=manifest_path)
     print(f"Read {len(documents)} documents from {folder}")
     records = build_chunk_records(documents, category=category, permission=permission)
     print(f"Built {len(records)} chunks")
-    store_chunks(records, str(HERE / "dummy_data" / "chunks.jsonl"))
+    store_chunks(records, CHUNKS_PATH, replace_all=True)
     return records
 
 

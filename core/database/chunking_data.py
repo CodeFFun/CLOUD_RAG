@@ -22,10 +22,27 @@ class metadata:
     file_type: str = ""
     content_hash: str = ""          # sha256 of the chunk text
     source_hash: str = ""           # sha256 of the whole source file
+    # Document versioning and access, from the manifest (data/corpus.json)
+    doc_id: str = ""                # "returns-refunds"
+    version: str = ""               # "3.0"
+    version_id: str = ""            # "returns-refunds@3.0"
+    effective_from: str = ""        # "2026-07-01"
+    effective_until: str | None = None   # None while the version is current
+    is_current: bool = True
+    allowed: tuple = ("anyone",)    # access groups that may read this chunk
+    valid_from: int = 0             # effective_from as YYYYMMDD, for range filters
+    valid_until: int = 99991231     # effective_until as YYYYMMDD (99991231 = open-ended)
 
 
 # Fixed namespace so the same source/chunk always gets the same UUID, on any machine.
 ID_NAMESPACE = uuid.UUID("6f1c2a52-3b8e-4d7a-9a4e-2c5d8b7e1f30")
+
+OPEN_ENDED = 99991231
+
+
+def date_to_int(value, default):
+    """'2026-07-01' -> 20260701; None or '' -> default."""
+    return int(value.replace("-", "")) if value else default
 
 def word_count(text: str) -> int:
     return len(text.split())
@@ -148,7 +165,9 @@ def build_chunk_records(documents, category="", permission=None, target_words=50
 
     Args:
         documents: output of read_pdf_data.get_data_from_file
-        category, permission: stored on every chunk of these documents
+        category, permission: defaults for documents that carry no manifest
+            entry. A document's own manifest fields (category, version,
+            effective dates, allowed access groups) take precedence.
 
     Returns:
         List of {"id": chunk_id, "text": chunk_text, "metadata": {...}}, ready
@@ -162,6 +181,10 @@ def build_chunk_records(documents, category="", permission=None, target_words=50
         source_hash = "" if is_url else _sha256_file(source)
         url = source if is_url else Path(source).resolve().as_uri()
 
+        allowed = tuple(doc.get("allowed") or ([permission] if permission else ["anyone"]))
+        effective_from = doc.get("effective_from") or ""
+        effective_until = doc.get("effective_until")
+
         chunks = chunk_sections_with_paths(doc["sections"], doc["title"], target_words, min_words)
         for index, (heading_path, text) in enumerate(chunks):
             meta = metadata(
@@ -171,31 +194,45 @@ def build_chunk_records(documents, category="", permission=None, target_words=50
                 title=doc["title"],
                 publication_date=doc.get("publication_date", ""),
                 author=doc.get("author", ""),
-                category=category,
+                category=doc.get("category") or category,
                 source=source,
                 url=url,
-                permission=permission,
+                permission=",".join(allowed),
                 section=" > ".join(heading_path),
                 file_type=doc.get("file_type", ""),
                 content_hash=_sha256_text(text),
                 source_hash=source_hash,
+                doc_id=doc.get("doc_id") or Path(source).stem,
+                version=doc.get("version") or "",
+                version_id=doc.get("version_id") or "",
+                effective_from=effective_from,
+                effective_until=effective_until,
+                is_current=bool(doc.get("is_current", True)),
+                allowed=allowed,
+                valid_from=date_to_int(effective_from, 0),
+                valid_until=date_to_int(effective_until, OPEN_ENDED),
             )
             records.append({"id": meta.chunk_id, "text": text, "metadata": asdict(meta)})
     return records
 
 
-def store_chunks(records, store_path="dummy_data/chunks.jsonl"):
+def store_chunks(records, store_path=None, replace_all=False):
     """Save chunk records to a JSONL file, one record per line.
 
     Re-storing a document replaces its old chunks: every record in the file
     whose source_id is in the new batch is dropped before the new ones are
     written, so the store never holds stale or duplicate chunks.
 
+    replace_all=True drops every existing record first, so the file mirrors
+    exactly this batch (use it when the batch is the whole corpus, so a PDF
+    removed from the data folder also disappears from the store).
+
     Returns:
         (added, removed): IDs that are new in the store and IDs that were dropped.
         Use these to upsert/delete the same chunks in the vector DB.
     """
-    store_path = Path(store_path)
+    from paths import CHUNKS_PATH
+    store_path = Path(store_path or CHUNKS_PATH)
     existing = []
     if store_path.exists():
         with open(store_path, encoding="utf-8") as f:
@@ -203,8 +240,9 @@ def store_chunks(records, store_path="dummy_data/chunks.jsonl"):
 
     new_sources = {r["metadata"]["source_id"] for r in records}
     new_ids = {r["id"] for r in records}
-    kept = [r for r in existing if r["metadata"]["source_id"] not in new_sources]
-    old_ids = {r["id"] for r in existing if r["metadata"]["source_id"] in new_sources}
+    replaced = existing if replace_all else [r for r in existing if r["metadata"]["source_id"] in new_sources]
+    kept = [] if replace_all else [r for r in existing if r["metadata"]["source_id"] not in new_sources]
+    old_ids = {r["id"] for r in replaced}
 
     # Write to a temp file then swap, so a crash never leaves a half-written store.
     store_path.parent.mkdir(parents=True, exist_ok=True)

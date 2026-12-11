@@ -1,9 +1,11 @@
 import os
+from pathlib import Path
 
 from qdrant_client import QdrantClient, models
 
 from bm25 import doc_sparse_vector
-from embeddings import EMBED_DIM, HERE, load_records, sync_store
+from embeddings import EMBED_DIM, load_records, sync_store
+from paths import MANIFEST_PATH, PDF_DIR
 
 COLLECTION = os.getenv("QDRANT_COLLECTION", "chunks")
 
@@ -81,12 +83,32 @@ def create_collection(client, dim=EMBED_DIM):
         _new_collection(client, dim)
     elif SPARSE not in (client.get_collection(COLLECTION).config.params.sparse_vectors or {}):
         _migrate_add_bm25(client, dim)
-    # Index source_id so finding a document's chunks does not scan the whole collection.
-    client.create_payload_index(
-        collection_name=COLLECTION,
-        field_name="source_id",
-        field_schema=models.PayloadSchemaType.KEYWORD,
-    )
+    # Payload indexes for every field the system filters on, so filters are
+    # applied inside the index instead of scanning the collection.
+    for field, schema in PAYLOAD_INDEXES.items():
+        client.create_payload_index(collection_name=COLLECTION, field_name=field, field_schema=schema)
+
+
+PAYLOAD_INDEXES = {
+    "source_id": models.PayloadSchemaType.KEYWORD,    # find a document's chunks (ingest sync)
+    "doc_id": models.PayloadSchemaType.KEYWORD,       # restrict to one document
+    "category": models.PayloadSchemaType.KEYWORD,     # policy / catalog / faq / internal
+    "allowed": models.PayloadSchemaType.KEYWORD,      # access groups (permission filter)
+    "valid_from": models.PayloadSchemaType.INTEGER,   # version validity (as-of date filter)
+    "valid_until": models.PayloadSchemaType.INTEGER,
+    "is_current": models.PayloadSchemaType.BOOL,
+}
+
+
+def purge_other_sources(client, keep_source_ids):
+    """Delete every point whose document is not in keep_source_ids, so the
+    collection mirrors the ingested folder exactly (old or removed documents go)."""
+    selector = models.FilterSelector(filter=models.Filter(must_not=[
+        models.FieldCondition(key="source_id", match=models.MatchAny(any=list(keep_source_ids)))
+    ]))
+    before = client.count(COLLECTION, exact=True).count
+    client.delete(collection_name=COLLECTION, points_selector=selector, wait=True)
+    return before - client.count(COLLECTION, exact=True).count
 
 
 def sync_records(client, records):
@@ -139,20 +161,37 @@ def sync_records(client, records):
     return sync_store(records, existing_ids, insert_batch, delete_ids)
 
 
-def ingest_folder(folder, category="", permission=None):
-    """PDF folder -> sections -> chunks with stable IDs -> JSONL + Qdrant."""
-    records = load_records(folder, category, permission)
+def ingest_folder(folder=PDF_DIR, category="", permission=None, manifest_path=MANIFEST_PATH,
+                  replace_all=True):
+    """PDF folder + manifest -> sections -> chunks with stable IDs -> JSONL + Qdrant.
+
+    replace_all=True (default) treats the folder as the whole corpus: points
+    from documents that are not in it (old corpora, deleted PDFs) are removed.
+    """
+    records = load_records(folder, category, permission, manifest_path=manifest_path)
+    if not records:
+        raise SystemExit(f"No chunks built from {folder}; nothing ingested.")
 
     client = get_client()
     try:
         create_collection(client)
         inserted, deleted = sync_records(client, records)
+        purged = purge_other_sources(client, {r["metadata"]["source_id"] for r in records}) if replace_all else 0
+        total = client.count(COLLECTION, exact=True).count
     finally:
         client.close()
 
     print(f"Qdrant: {inserted} chunks inserted, {deleted} stale chunks deleted, "
-          f"{len(records) - inserted} already up to date")
+          f"{len(records) - inserted} already up to date, {purged} points from other documents removed; "
+          f"collection now holds {total} points")
 
 
 if __name__ == "__main__":
-    ingest_folder(HERE / "dummy_data", category="research", permission="everyone")
+    import argparse
+    parser = argparse.ArgumentParser(description="Ingest the PDF folder into Qdrant.")
+    parser.add_argument("--folder", type=Path, default=PDF_DIR)
+    parser.add_argument("--manifest", type=Path, default=MANIFEST_PATH)
+    parser.add_argument("--keep-others", action="store_true",
+                        help="Keep points from documents that are not in this folder.")
+    args = parser.parse_args()
+    ingest_folder(args.folder, manifest_path=args.manifest, replace_all=not args.keep_others)

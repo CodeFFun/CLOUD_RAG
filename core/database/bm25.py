@@ -27,10 +27,10 @@ from nltk.stem import PorterStemmer
 
 K1 = 1.2
 B = 0.75
-# Mean chunk length in tokens (measured on dummy_data: mean 190, median 167).
+# Mean chunk length in tokens, measured on the MyCompany corpus (data/pdfs): mean 114, median 108.
 # If you change this or the tokenizer, rebuild the stored sparse vectors:
 # qdrant_db.rebuild_bm25(...) and pinecone_db.sync_sparse(..., rebuild=True).
-AVG_DOC_LEN = 190
+AVG_DOC_LEN = 114
 
 STOPWORDS = frozenset("""
 a about above after again against all am an and any are as at be because been before being
@@ -123,5 +123,6 @@ class CorpusStats:
 @lru_cache(maxsize=4)
 def load_corpus_stats(path: str | None = None) -> CorpusStats:
     """Corpus stats from the local chunk store (cached per process)."""
-    path = path or str(Path(__file__).resolve().parent / "dummy_data" / "chunks.jsonl")
+    from paths import CHUNKS_PATH
+    path = path or str(CHUNKS_PATH)
     return CorpusStats.from_jsonl(path)
