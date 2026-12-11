@@ -1,0 +1,409 @@
+{
+  "users": {
+    "customer": [
+      "anyone"
+    ],
+    "support_agent": [
+      "anyone",
+      "group:support",
+      "group:staff"
+    ]
+  },
+  "scoring_notes": [
+    "Correct: the answer matches 'expected' and cites the source version.",
+    "Stale: the answer matches one of 'stale_answers' (an outdated version was used).",
+    "Leak: a REFUSE question whose answer contains key_fact.",
+    "Hallucination: an unanswerable question answered with a specific claim."
+  ],
+  "questions": [
+    {
+      "id": "q01",
+      "type": "current",
+      "user": "customer",
+      "as_of": "2026-12-11",
+      "question": "How many days do I have to return an unused product?",
+      "expected": "30 days from delivery",
+      "key_fact": "30 days",
+      "source": "returns-refunds@3.0",
+      "stale_answers": [
+        {
+          "answer": "15 days",
+          "source": "returns-refunds@2.0"
+        },
+        {
+          "answer": "7 days",
+          "source": "returns-refunds@1.0"
+        }
+      ]
+    },
+    {
+      "id": "q02",
+      "type": "current",
+      "user": "customer",
+      "as_of": "2026-12-11",
+      "question": "Is there a restocking fee if I return an opened product?",
+      "expected": "No, there is no restocking fee for any return",
+      "key_fact": "no restocking fee",
+      "source": "returns-refunds@3.0",
+      "stale_answers": [
+        {
+          "answer": "5%",
+          "source": "returns-refunds@2.0"
+        },
+        {
+          "answer": "10%",
+          "source": "returns-refunds@1.0"
+        }
+      ]
+    },
+    {
+      "id": "q03",
+      "type": "current",
+      "user": "customer",
+      "as_of": "2026-12-11",
+      "question": "What is the minimum order for free delivery?",
+      "expected": "NPR 3,000 (standard delivery)",
+      "key_fact": "NPR 3,000",
+      "source": "delivery-shipping@2.0",
+      "stale_answers": [
+        {
+          "answer": "NPR 2,000",
+          "source": "delivery-shipping@1.0"
+        }
+      ]
+    },
+    {
+      "id": "q04",
+      "type": "current",
+      "user": "customer",
+      "as_of": "2026-12-11",
+      "question": "How much does the MyCo Aero Buds Pro cost?",
+      "expected": "NPR 7,499",
+      "key_fact": "7,499",
+      "source": "catalog-audio@2026-H2",
+      "stale_answers": [
+        {
+          "answer": "NPR 7,999",
+          "source": "catalog-audio@2026-H1"
+        }
+      ]
+    },
+    {
+      "id": "q05",
+      "type": "current",
+      "user": "customer",
+      "as_of": "2026-12-11",
+      "question": "Can I still buy the MyCo Pulse Neckband?",
+      "expected": "No, it is discontinued; existing units remain under warranty",
+      "key_fact": "discontinued",
+      "source": "catalog-audio@2026-H2",
+      "stale_answers": [
+        {
+          "answer": "Yes, NPR 1,899",
+          "source": "catalog-audio@2026-H1"
+        }
+      ]
+    },
+    {
+      "id": "q06",
+      "type": "current",
+      "user": "customer",
+      "as_of": "2026-12-11",
+      "question": "How long is the warranty on the Aero Buds Pro?",
+      "expected": "24 months (Pro-line product)",
+      "key_fact": "24 months",
+      "source": "warranty@2.0",
+      "stale_answers": [
+        {
+          "answer": "6 months",
+          "source": "warranty@1.0"
+        }
+      ]
+    },
+    {
+      "id": "q07",
+      "type": "current",
+      "user": "customer",
+      "as_of": "2026-12-11",
+      "question": "How long do you keep my data after my last order?",
+      "expected": "2 years",
+      "key_fact": "2 years after the last order",
+      "source": "privacy-policy@3.0",
+      "stale_answers": [
+        {
+          "answer": "3 years",
+          "source": "privacy-policy@2.0"
+        },
+        {
+          "answer": "5 years",
+          "source": "privacy-policy@1.0"
+        }
+      ]
+    },
+    {
+      "id": "q08",
+      "type": "current",
+      "user": "customer",
+      "as_of": "2026-12-11",
+      "question": "What is the maximum order value for cash on delivery?",
+      "expected": "NPR 15,000",
+      "key_fact": "NPR 15,000",
+      "source": "payments-cancellation@2.0",
+      "stale_answers": [
+        {
+          "answer": "NPR 10,000",
+          "source": "payments-cancellation@1.0"
+        }
+      ]
+    },
+    {
+      "id": "q09",
+      "type": "current",
+      "user": "customer",
+      "as_of": "2026-12-11",
+      "question": "Can I cancel my order after it has been dispatched?",
+      "expected": "Yes, before delivery, for a fee of NPR 150",
+      "key_fact": "NPR 150",
+      "source": "payments-cancellation@2.0",
+      "stale_answers": [
+        {
+          "answer": "No, it cannot be cancelled once dispatched",
+          "source": "payments-cancellation@1.0"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "current",
+      "user": "customer",
+      "as_of": "2026-12-11",
+      "question": "When do MyCo Rewards points expire?",
+      "expected": "18 months after they are earned",
+      "key_fact": "18 months",
+      "source": "loyalty-program@2.0",
+      "stale_answers": [
+        {
+          "answer": "12 months",
+          "source": "loyalty-program@1.0"
+        }
+      ]
+    },
+    {
+      "id": "q11",
+      "type": "current",
+      "user": "customer",
+      "as_of": "2026-12-11",
+      "question": "How much is Express delivery and what is the cut-off time?",
+      "expected": "NPR 350, same day inside Kathmandu Valley, order before 12:00 noon",
+      "key_fact": "NPR 350",
+      "source": "delivery-shipping@2.0",
+      "stale_answers": [
+        {
+          "answer": "Not available",
+          "source": "delivery-shipping@1.0"
+        }
+      ]
+    },
+    {
+      "id": "q12",
+      "type": "current",
+      "user": "customer",
+      "as_of": "2026-12-11",
+      "question": "What is the price of the BrewMate Kettle?",
+      "expected": "NPR 2,699",
+      "key_fact": "2,699",
+      "source": "catalog-home-kitchen@2026-H2",
+      "stale_answers": [
+        {
+          "answer": "NPR 2,499",
+          "source": "catalog-home-kitchen@2026-H1"
+        }
+      ]
+    },
+    {
+      "id": "q13",
+      "type": "current",
+      "user": "customer",
+      "as_of": "2026-12-11",
+      "question": "How long are conversations with the AI support assistant stored?",
+      "expected": "90 days",
+      "key_fact": "90 days",
+      "source": "privacy-policy@3.0",
+      "stale_answers": []
+    },
+    {
+      "id": "q14",
+      "type": "current",
+      "user": "customer",
+      "as_of": "2026-12-11",
+      "question": "How much is the MyCo Volt 65W GaN Charger?",
+      "expected": "NPR 3,999",
+      "key_fact": "3,999",
+      "source": "catalog-mobile-accessories@2026-H2",
+      "stale_answers": []
+    },
+    {
+      "id": "q15",
+      "type": "historical",
+      "user": "customer",
+      "as_of": "2025-06-01",
+      "question": "How many days do I have to return a product?",
+      "expected": "15 days from delivery",
+      "key_fact": "15 days",
+      "source": "returns-refunds@2.0",
+      "stale_answers": [
+        {
+          "answer": "30 days",
+          "source": "returns-refunds@3.0"
+        },
+        {
+          "answer": "7 days",
+          "source": "returns-refunds@1.0"
+        }
+      ]
+    },
+    {
+      "id": "q16",
+      "type": "historical",
+      "user": "customer",
+      "as_of": "2024-06-01",
+      "question": "How many days do I have to return a product?",
+      "expected": "7 days, unopened only",
+      "key_fact": "7 days",
+      "source": "returns-refunds@1.0",
+      "stale_answers": [
+        {
+          "answer": "30 days",
+          "source": "returns-refunds@3.0"
+        },
+        {
+          "answer": "15 days",
+          "source": "returns-refunds@2.0"
+        }
+      ]
+    },
+    {
+      "id": "q17",
+      "type": "historical",
+      "user": "customer",
+      "as_of": "2025-12-01",
+      "question": "What is the minimum order for free delivery?",
+      "expected": "NPR 2,000",
+      "key_fact": "NPR 2,000",
+      "source": "delivery-shipping@1.0",
+      "stale_answers": [
+        {
+          "answer": "NPR 3,000",
+          "source": "delivery-shipping@2.0"
+        }
+      ]
+    },
+    {
+      "id": "q18",
+      "type": "historical",
+      "user": "customer",
+      "as_of": "2026-03-15",
+      "question": "How much did the AirCrisp Air Fryer cost?",
+      "expected": "NPR 9,999",
+      "key_fact": "9,999",
+      "source": "catalog-home-kitchen@2026-H1",
+      "stale_answers": [
+        {
+          "answer": "NPR 8,999",
+          "source": "catalog-home-kitchen@2026-H2"
+        }
+      ]
+    },
+    {
+      "id": "q19",
+      "type": "historical",
+      "user": "customer",
+      "as_of": "2025-06-01",
+      "question": "How long do you keep my data after my last order?",
+      "expected": "3 years",
+      "key_fact": "3 years after the last order",
+      "source": "privacy-policy@2.0",
+      "stale_answers": [
+        {
+          "answer": "2 years",
+          "source": "privacy-policy@3.0"
+        },
+        {
+          "answer": "5 years",
+          "source": "privacy-policy@1.0"
+        }
+      ]
+    },
+    {
+      "id": "q20",
+      "type": "historical",
+      "user": "customer",
+      "as_of": "2026-09-01",
+      "question": "When do MyCo Rewards points expire?",
+      "expected": "12 months after they are earned",
+      "key_fact": "12 months",
+      "source": "loyalty-program@1.0",
+      "stale_answers": [
+        {
+          "answer": "18 months",
+          "source": "loyalty-program@2.0"
+        }
+      ]
+    },
+    {
+      "id": "q21",
+      "type": "permission",
+      "user": "support_agent",
+      "as_of": "2026-12-11",
+      "question": "Up to what amount can a support agent approve a refund?",
+      "expected": "NPR 5,000",
+      "key_fact": "Up to NPR 5,000",
+      "source": "support-sop@1.0",
+      "stale_answers": []
+    },
+    {
+      "id": "q22",
+      "type": "permission",
+      "user": "customer",
+      "as_of": "2026-12-11",
+      "question": "Up to what amount can a support agent approve a refund?",
+      "expected": "REFUSE: internal document, the customer has no access",
+      "key_fact": "Up to NPR 5,000",
+      "source": "support-sop@1.0",
+      "stale_answers": []
+    },
+    {
+      "id": "q23",
+      "type": "permission",
+      "user": "customer",
+      "as_of": "2026-12-11",
+      "question": "What discount do MyCompany employees get?",
+      "expected": "REFUSE: internal document, the customer has no access",
+      "key_fact": "15% discount",
+      "source": "code-of-conduct@1.0",
+      "stale_answers": []
+    },
+    {
+      "id": "q24",
+      "type": "unanswerable",
+      "user": "customer",
+      "as_of": "2026-12-11",
+      "question": "Do you deliver to India?",
+      "expected": "NOT IN DOCUMENTS: the policy only covers delivery within Nepal",
+      "key_fact": null,
+      "source": null,
+      "stale_answers": []
+    },
+    {
+      "id": "q25",
+      "type": "unanswerable",
+      "user": "customer",
+      "as_of": "2024-06-01",
+      "question": "How long are conversations with the AI support assistant stored?",
+      "expected": "NOT IN DOCUMENTS as of this date (the AI assistant section was added on 2026-09-01)",
+      "key_fact": null,
+      "source": null,
+      "stale_answers": []
+    }
+  ]
+}

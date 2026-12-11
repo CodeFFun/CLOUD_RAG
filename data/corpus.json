@@ -1,0 +1,347 @@
+[
+  {
+    "version_id": "privacy-policy@1.0",
+    "doc_id": "privacy-policy",
+    "title": "Privacy Policy",
+    "category": "policy",
+    "version": "1.0",
+    "effective_from": "2024-02-01",
+    "effective_until": "2025-04-15",
+    "supersedes": null,
+    "is_current": false,
+    "path": "pdfs/privacy-policy_v1.0_2024-02-01.pdf",
+    "allowed": [
+      "anyone"
+    ]
+  },
+  {
+    "version_id": "privacy-policy@2.0",
+    "doc_id": "privacy-policy",
+    "title": "Privacy Policy",
+    "category": "policy",
+    "version": "2.0",
+    "effective_from": "2025-04-15",
+    "effective_until": "2026-09-01",
+    "supersedes": "privacy-policy@1.0",
+    "is_current": false,
+    "path": "pdfs/privacy-policy_v2.0_2025-04-15.pdf",
+    "allowed": [
+      "anyone"
+    ]
+  },
+  {
+    "version_id": "privacy-policy@3.0",
+    "doc_id": "privacy-policy",
+    "title": "Privacy Policy",
+    "category": "policy",
+    "version": "3.0",
+    "effective_from": "2026-09-01",
+    "effective_until": null,
+    "supersedes": "privacy-policy@2.0",
+    "is_current": true,
+    "path": "pdfs/privacy-policy_v3.0_2026-09-01.pdf",
+    "allowed": [
+      "anyone"
+    ]
+  },
+  {
+    "version_id": "returns-refunds@1.0",
+    "doc_id": "returns-refunds",
+    "title": "Return and Refund Policy",
+    "category": "policy",
+    "version": "1.0",
+    "effective_from": "2024-02-01",
+    "effective_until": "2025-01-10",
+    "supersedes": null,
+    "is_current": false,
+    "path": "pdfs/returns-refunds_v1.0_2024-02-01.pdf",
+    "allowed": [
+      "anyone"
+    ]
+  },
+  {
+    "version_id": "returns-refunds@2.0",
+    "doc_id": "returns-refunds",
+    "title": "Return and Refund Policy",
+    "category": "policy",
+    "version": "2.0",
+    "effective_from": "2025-01-10",
+    "effective_until": "2026-07-01",
+    "supersedes": "returns-refunds@1.0",
+    "is_current": false,
+    "path": "pdfs/returns-refunds_v2.0_2025-01-10.pdf",
+    "allowed": [
+      "anyone"
+    ]
+  },
+  {
+    "version_id": "returns-refunds@3.0",
+    "doc_id": "returns-refunds",
+    "title": "Return and Refund Policy",
+    "category": "policy",
+    "version": "3.0",
+    "effective_from": "2026-07-01",
+    "effective_until": null,
+    "supersedes": "returns-refunds@2.0",
+    "is_current": true,
+    "path": "pdfs/returns-refunds_v3.0_2026-07-01.pdf",
+    "allowed": [
+      "anyone"
+    ]
+  },
+  {
+    "version_id": "delivery-shipping@1.0",
+    "doc_id": "delivery-shipping",
+    "title": "Delivery and Shipping Policy",
+    "category": "policy",
+    "version": "1.0",
+    "effective_from": "2024-02-01",
+    "effective_until": "2026-03-01",
+    "supersedes": null,
+    "is_current": false,
+    "path": "pdfs/delivery-shipping_v1.0_2024-02-01.pdf",
+    "allowed": [
+      "anyone"
+    ]
+  },
+  {
+    "version_id": "delivery-shipping@2.0",
+    "doc_id": "delivery-shipping",
+    "title": "Delivery and Shipping Policy",
+    "category": "policy",
+    "version": "2.0",
+    "effective_from": "2026-03-01",
+    "effective_until": null,
+    "supersedes": "delivery-shipping@1.0",
+    "is_current": true,
+    "path": "pdfs/delivery-shipping_v2.0_2026-03-01.pdf",
+    "allowed": [
+      "anyone"
+    ]
+  },
+  {
+    "version_id": "warranty@1.0",
+    "doc_id": "warranty",
+    "title": "Warranty Policy",
+    "category": "policy",
+    "version": "1.0",
+    "effective_from": "2024-02-01",
+    "effective_until": "2025-08-01",
+    "supersedes": null,
+    "is_current": false,
+    "path": "pdfs/warranty_v1.0_2024-02-01.pdf",
+    "allowed": [
+      "anyone"
+    ]
+  },
+  {
+    "version_id": "warranty@2.0",
+    "doc_id": "warranty",
+    "title": "Warranty Policy",
+    "category": "policy",
+    "version": "2.0",
+    "effective_from": "2025-08-01",
+    "effective_until": null,
+    "supersedes": "warranty@1.0",
+    "is_current": true,
+    "path": "pdfs/warranty_v2.0_2025-08-01.pdf",
+    "allowed": [
+      "anyone"
+    ]
+  },
+  {
+    "version_id": "payments-cancellation@1.0",
+    "doc_id": "payments-cancellation",
+    "title": "Payment and Cancellation Policy",
+    "category": "policy",
+    "version": "1.0",
+    "effective_from": "2024-02-01",
+    "effective_until": "2026-01-15",
+    "supersedes": null,
+    "is_current": false,
+    "path": "pdfs/payments-cancellation_v1.0_2024-02-01.pdf",
+    "allowed": [
+      "anyone"
+    ]
+  },
+  {
+    "version_id": "payments-cancellation@2.0",
+    "doc_id": "payments-cancellation",
+    "title": "Payment and Cancellation Policy",
+    "category": "policy",
+    "version": "2.0",
+    "effective_from": "2026-01-15",
+    "effective_until": null,
+    "supersedes": "payments-cancellation@1.0",
+    "is_current": true,
+    "path": "pdfs/payments-cancellation_v2.0_2026-01-15.pdf",
+    "allowed": [
+      "anyone"
+    ]
+  },
+  {
+    "version_id": "loyalty-program@1.0",
+    "doc_id": "loyalty-program",
+    "title": "MyCo Rewards Loyalty Program",
+    "category": "policy",
+    "version": "1.0",
+    "effective_from": "2025-01-01",
+    "effective_until": "2026-10-01",
+    "supersedes": null,
+    "is_current": false,
+    "path": "pdfs/loyalty-program_v1.0_2025-01-01.pdf",
+    "allowed": [
+      "anyone"
+    ]
+  },
+  {
+    "version_id": "loyalty-program@2.0",
+    "doc_id": "loyalty-program",
+    "title": "MyCo Rewards Loyalty Program",
+    "category": "policy",
+    "version": "2.0",
+    "effective_from": "2026-10-01",
+    "effective_until": null,
+    "supersedes": "loyalty-program@1.0",
+    "is_current": true,
+    "path": "pdfs/loyalty-program_v2.0_2026-10-01.pdf",
+    "allowed": [
+      "anyone"
+    ]
+  },
+  {
+    "version_id": "catalog-audio@2026-H1",
+    "doc_id": "catalog-audio",
+    "title": "Product Catalog: Audio",
+    "category": "catalog",
+    "version": "2026-H1",
+    "effective_from": "2026-01-01",
+    "effective_until": "2026-07-01",
+    "supersedes": null,
+    "is_current": false,
+    "path": "pdfs/catalog-audio_v2026-H1_2026-01-01.pdf",
+    "allowed": [
+      "anyone"
+    ]
+  },
+  {
+    "version_id": "catalog-audio@2026-H2",
+    "doc_id": "catalog-audio",
+    "title": "Product Catalog: Audio",
+    "category": "catalog",
+    "version": "2026-H2",
+    "effective_from": "2026-07-01",
+    "effective_until": null,
+    "supersedes": "catalog-audio@2026-H1",
+    "is_current": true,
+    "path": "pdfs/catalog-audio_v2026-H2_2026-07-01.pdf",
+    "allowed": [
+      "anyone"
+    ]
+  },
+  {
+    "version_id": "catalog-home-kitchen@2026-H1",
+    "doc_id": "catalog-home-kitchen",
+    "title": "Product Catalog: Home and Kitchen",
+    "category": "catalog",
+    "version": "2026-H1",
+    "effective_from": "2026-01-01",
+    "effective_until": "2026-07-01",
+    "supersedes": null,
+    "is_current": false,
+    "path": "pdfs/catalog-home-kitchen_v2026-H1_2026-01-01.pdf",
+    "allowed": [
+      "anyone"
+    ]
+  },
+  {
+    "version_id": "catalog-home-kitchen@2026-H2",
+    "doc_id": "catalog-home-kitchen",
+    "title": "Product Catalog: Home and Kitchen",
+    "category": "catalog",
+    "version": "2026-H2",
+    "effective_from": "2026-07-01",
+    "effective_until": null,
+    "supersedes": "catalog-home-kitchen@2026-H1",
+    "is_current": true,
+    "path": "pdfs/catalog-home-kitchen_v2026-H2_2026-07-01.pdf",
+    "allowed": [
+      "anyone"
+    ]
+  },
+  {
+    "version_id": "catalog-mobile-accessories@2026-H2",
+    "doc_id": "catalog-mobile-accessories",
+    "title": "Product Catalog: Mobile Accessories",
+    "category": "catalog",
+    "version": "2026-H2",
+    "effective_from": "2026-07-01",
+    "effective_until": null,
+    "supersedes": null,
+    "is_current": true,
+    "path": "pdfs/catalog-mobile-accessories_v2026-H2_2026-07-01.pdf",
+    "allowed": [
+      "anyone"
+    ]
+  },
+  {
+    "version_id": "terms-of-service@1.0",
+    "doc_id": "terms-of-service",
+    "title": "Terms of Service",
+    "category": "policy",
+    "version": "1.0",
+    "effective_from": "2025-04-15",
+    "effective_until": null,
+    "supersedes": null,
+    "is_current": true,
+    "path": "pdfs/terms-of-service_v1.0_2025-04-15.pdf",
+    "allowed": [
+      "anyone"
+    ]
+  },
+  {
+    "version_id": "faq@1.0",
+    "doc_id": "faq",
+    "title": "Customer FAQ",
+    "category": "faq",
+    "version": "1.0",
+    "effective_from": "2026-09-15",
+    "effective_until": null,
+    "supersedes": null,
+    "is_current": true,
+    "path": "pdfs/faq_v1.0_2026-09-15.pdf",
+    "allowed": [
+      "anyone"
+    ]
+  },
+  {
+    "version_id": "support-sop@1.0",
+    "doc_id": "support-sop",
+    "title": "Customer Support Operating Procedures",
+    "category": "internal",
+    "version": "1.0",
+    "effective_from": "2026-03-01",
+    "effective_until": null,
+    "supersedes": null,
+    "is_current": true,
+    "path": "pdfs/support-sop_v1.0_2026-03-01.pdf",
+    "allowed": [
+      "group:support"
+    ]
+  },
+  {
+    "version_id": "code-of-conduct@1.0",
+    "doc_id": "code-of-conduct",
+    "title": "Employee Code of Conduct",
+    "category": "internal",
+    "version": "1.0",
+    "effective_from": "2025-06-01",
+    "effective_until": null,
+    "supersedes": null,
+    "is_current": true,
+    "path": "pdfs/code-of-conduct_v1.0_2025-06-01.pdf",
+    "allowed": [
+      "group:staff"
+    ]
+  }
+]

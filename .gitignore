@@ -1,3 +1,8 @@
 venv
 .env
 __pycache__
+# Internal system docs (kept local)
+RAG_SYSTEM.md
+WHOLE_SYSTEM.md
+generator
+core/RAG_SYSTEM/data
